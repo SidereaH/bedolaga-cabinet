@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { subscriptionApi } from '@/api/subscription';
 import type { Subscription } from '@/types';
 import { showsAutopayToggle } from '@/utils/legacySubscription';
+import { isRecurringFeatureOff } from '@/utils/recurringFeature';
 
 export interface AutopayToggleProps {
   subscription: Subscription;
@@ -17,14 +18,15 @@ export interface AutopayToggleProps {
 }
 
 /**
- * Тумблер автоплатежа с баланса.
+ * Общий тумблер автопродления.
  *
  * Вынесен из тела страницы подписки, чтобы тем же тумблером мог пользоваться
  * простой вид. Мутация обновляет и провайдерские панели: общий выключатель
  * отменяет Antilopay, а включение баланса отменяет Platega SBP.
  *
- * Возвращает null, когда тумблер неуместен (пробные, суточные и старые
- * подписки) — решение принимает общий помощник, а не вызывающий экран.
+ * Обычные подписки используют общий помощник. Для нетриальных суточных
+ * запрашивается последняя привязка Antilopay: тумблер доступен при включённом
+ * автоплатеже или любом статусе привязки, кроме none, включая CANCELLED/FAILED.
  */
 export function AutopayToggle({
   subscription,
@@ -35,6 +37,23 @@ export function AutopayToggle({
 }: AutopayToggleProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const isDaily = subscription.is_daily === true;
+  const purchaseOptionsQuery = useQuery({
+    queryKey: ['purchase-options', subscriptionId],
+    queryFn: () => subscriptionApi.getPurchaseOptions(subscriptionId),
+    enabled: !subscription.is_trial && isDaily,
+  });
+  const featureFlagsSettled = purchaseOptionsQuery.isSuccess || purchaseOptionsQuery.isError;
+  const antilopayFeatureOff = isRecurringFeatureOff(
+    purchaseOptionsQuery.data,
+    'antilopay_recurrent_enabled',
+  );
+  const antilopayQuery = useQuery({
+    queryKey: ['antilopay-recurring', subscriptionId],
+    queryFn: () => subscriptionApi.getAntilopayRecurring(subscriptionId),
+    enabled: !subscription.is_trial && isDaily && featureFlagsSettled && !antilopayFeatureOff,
+    retry: false,
+  });
 
   const autopayMutation = useMutation({
     mutationFn: (enabled: boolean) =>
@@ -47,7 +66,14 @@ export function AutopayToggle({
     },
   });
 
-  if (!showsAutopayToggle(subscription)) return null;
+  const showToggle = isDaily
+    ? !subscription.is_trial &&
+      (subscription.autopay_enabled ||
+        (!antilopayFeatureOff &&
+          antilopayQuery.data !== undefined &&
+          antilopayQuery.data.status !== 'none'))
+    : showsAutopayToggle(subscription);
+  if (!showToggle) return null;
 
   return (
     <div
@@ -61,7 +87,9 @@ export function AutopayToggle({
       <div>
         <div className="text-sm font-semibold text-dark-50">{t('subscription.autoRenewal')}</div>
         <div className="mt-0.5 text-[11px] text-dark-400">
-          {t('subscription.daysBeforeExpiry', { count: subscription.autopay_days_before })}
+          {isDaily
+            ? t('subscription.dailyAutoCharge')
+            : t('subscription.daysBeforeExpiry', { count: subscription.autopay_days_before })}
         </div>
       </div>
       <button

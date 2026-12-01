@@ -785,20 +785,13 @@
     },
     "antilopayRecurring": {
       "title": "Antilopay auto-renewal",
-      "connect": "Connect",
       "confirmInBank": "Confirm in your banking app",
-      "cancel": "Disable",
-      "confirmCancel": "Disable Antilopay auto-renewal via SBP?",
-      "cancelled": "Antilopay auto-renewal disabled",
-      "enableError": "Could not connect Antilopay auto-renewal",
-      "cancelError": "Could not disable Antilopay auto-renewal",
       "statusPending": "Waiting for confirmation in your banking app",
-      "statusActive": "Active",
       "statusPastDue": "Payment failed — check your balance and banking app",
+      "managedByAutopay": "Managed by the main auto-renewal switch above",
       "nextCharge": "next charge on {{date}}",
       "amountPerPeriod": "{{amount}} ₽ {{period}}",
       "amountPerDays": "{{amount}} ₽ every {{days}} days",
-      "periodLabel": "Charge period",
       "period": {
         "day": "daily",
         "week": "weekly",
@@ -806,15 +799,6 @@
         "quarter": "quarterly",
         "halfYear": "every six months",
         "year": "yearly"
-      },
-      "autopayHint": "Renewal uses your balance first and charges SBP only when the balance is insufficient",
-      "errors": {
-        "channelMismatch": "Auto-renewal is already connected through another channel. Disable it first.",
-        "periodChange": "To change the period, disable the current auto-renewal and connect again.",
-        "dailyPeriod": "Daily plans only support daily charges.",
-        "invalidPeriod": "The selected period is unavailable for this plan.",
-        "amountTooLow": "The auto-renewal amount is below the allowed minimum.",
-        "amountTooHigh": "The auto-renewal amount exceeds the allowed maximum."
       }
     },
     "backToList": "Back to subscriptions",

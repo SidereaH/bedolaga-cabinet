@@ -1,4 +1,4 @@
-import type { AntilopayRecurringInfo, PurchaseOptions, Subscription } from '../types';
+import type { AntilopayRecurringInfo } from '../types';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -13,35 +13,14 @@ export function isAntilopayFeatureDisabledError(error: unknown): boolean {
   );
 }
 
-export function antilopayErrorKey(error: unknown): string | null {
-  if (!isRecord(error) || !isRecord(error.response) || !isRecord(error.response.data)) return null;
-  const detail = error.response.data.detail;
-  if (typeof detail !== 'string') return null;
-  const keys: Record<string, string> = {
-    'Автопродление уже подключено через другой канал — сначала отключите его':
-      'subscription.antilopayRecurring.errors.channelMismatch',
-    'Чтобы изменить период, сначала отключите текущее автопродление Antilopay':
-      'subscription.antilopayRecurring.errors.periodChange',
-    'Для суточного тарифа доступен только ежедневный период':
-      'subscription.antilopayRecurring.errors.dailyPeriod',
-    'Выбранный период автопродления недоступен для этого тарифа':
-      'subscription.antilopayRecurring.errors.invalidPeriod',
-    'Сумма автопродления меньше минимальной для Antilopay':
-      'subscription.antilopayRecurring.errors.amountTooLow',
-    'Сумма автопродления больше максимальной для Antilopay':
-      'subscription.antilopayRecurring.errors.amountTooHigh',
-  };
-  return keys[detail] ?? null;
-}
-
-export type AntilopayUiState = 'hidden' | 'off' | 'pending' | 'active' | 'past_due';
+export type AntilopayUiState = 'hidden' | 'pending' | 'active' | 'past_due';
 
 export function antilopayUiState(
   info: AntilopayRecurringInfo | undefined,
   featureDisabled: boolean,
 ): AntilopayUiState {
   if (featureDisabled) return 'hidden';
-  if (!info) return 'off';
+  if (!info) return 'hidden';
 
   switch (info.status) {
     case 'PENDING':
@@ -51,7 +30,7 @@ export function antilopayUiState(
     case 'PAST_DUE':
       return 'past_due';
     default:
-      return 'off';
+      return 'hidden';
   }
 }
 
@@ -72,21 +51,4 @@ export function antilopayPeriodLabelKey(chargeDays: number | undefined): string 
     default:
       return null;
   }
-}
-
-export function antilopayPeriodOptions(
-  purchaseOptions: PurchaseOptions | undefined,
-  subscription: Subscription,
-): number[] {
-  if (purchaseOptions?.sales_mode !== 'tariffs') return [];
-  const tariff = purchaseOptions.tariffs.find((item) => item.id === subscription.tariff_id);
-  if (!tariff || tariff.is_daily || tariff.is_available === false) return [];
-  return tariff.periods
-    .filter(
-      (period) =>
-        Number.isInteger(period.days) &&
-        period.days > 0 &&
-        (period.original_price_kopeks ?? period.price_kopeks) > 0,
-    )
-    .map((period) => period.days);
 }

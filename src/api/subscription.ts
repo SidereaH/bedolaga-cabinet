@@ -490,25 +490,6 @@ export const subscriptionApi = {
     return response.data;
   },
 
-  enableAntilopayRecurring: async (
-    subscriptionId?: number,
-    chargeDays?: number,
-  ): Promise<{ status: string; redirect_url: string | null }> => {
-    const response = await apiClient.post(
-      '/cabinet/subscription/antilopay-recurrent/enable',
-      ...bodyWithSubId(chargeDays === undefined ? {} : { charge_days: chargeDays }, subscriptionId),
-    );
-    return response.data;
-  },
-
-  cancelAntilopayRecurring: async (subscriptionId?: number): Promise<{ status: string }> => {
-    const response = await apiClient.post(
-      '/cabinet/subscription/antilopay-recurrent/cancel',
-      ...bodyWithSubId({}, subscriptionId),
-    );
-    return response.data;
-  },
-
   // ── Trial ───────────────────────────────────────────────────────────
 
   getTrialInfo: async (): Promise<TrialInfo> => {
