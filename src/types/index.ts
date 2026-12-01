@@ -362,9 +362,11 @@ export interface TariffsPurchaseOptions {
   platega_recurrent_enabled?: boolean;
   lava_recurrent_enabled?: boolean;
   cashera_recurrent_enabled?: boolean;
+  antilopay_recurrent_enabled?: boolean;
 }
 
 export interface ClassicPurchaseOptions {
+  antilopay_recurrent_enabled?: boolean;
   sales_mode: 'classic';
   currency: string;
   balance_kopeks: number;
@@ -826,6 +828,14 @@ export interface CasheraRecurringInfo {
   status: string; // 'none' | 'PENDING' | 'ACTIVE' | 'PAST_DUE'
   charge_days?: number;
   interval?: string; // daily | weekly | monthly | yearly
+  amount_kopeks?: number;
+  next_charge_at?: string | null;
+  redirect_url?: string | null;
+}
+
+export interface AntilopayRecurringInfo {
+  status: string;
+  charge_days?: number;
   amount_kopeks?: number;
   next_charge_at?: string | null;
   redirect_url?: string | null;

@@ -20,10 +20,8 @@ export interface AutopayToggleProps {
  * Тумблер автоплатежа с баланса.
  *
  * Вынесен из тела страницы подписки, чтобы тем же тумблером мог пользоваться
- * простой вид. Мутация живёт здесь: она инвалидирует ещё и состояние
- * СБП-автоплатежа — включение списания с баланса отменяет его на стороне
- * сервера, и без этого сброса блок СБП продолжал бы показывать протухшее
- * «активен».
+ * простой вид. Мутация обновляет и провайдерские панели: общий выключатель
+ * отменяет Antilopay, а включение баланса отменяет Platega SBP.
  *
  * Возвращает null, когда тумблер неуместен (пробные, суточные и старые
  * подписки) — решение принимает общий помощник, а не вызывающий экран.
@@ -44,9 +42,8 @@ export function AutopayToggle({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscription', subscriptionId] });
       queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
-      // Enabling balance-autopay cancels SBP auto-pay server-side — refresh so
-      // the SBP block doesn't keep showing a now-stale 'active'/'pending' state.
       queryClient.invalidateQueries({ queryKey: ['sbp-recurring', subscriptionId] });
+      queryClient.invalidateQueries({ queryKey: ['antilopay-recurring', subscriptionId] });
     },
   });
 

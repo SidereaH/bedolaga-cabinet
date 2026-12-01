@@ -1,3 +1,4 @@
+import { AntilopayRecurringPanel } from './AntilopayRecurringPanel';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -37,8 +38,8 @@ export interface RecurringPanelsProps {
 }
 
 /**
- * Автосписания СБП (Platega), Lava и Cashera — независимые движки с одинаковой
- * семантикой, поэтому живут одним компонентом.
+ * Автосписания Platega, Lava, Cashera и Antilopay живут рядом и используют
+ * одинаковую семантику состояний.
  *
  * Вынесены из тела страницы подписки, чтобы ими мог пользоваться простой вид.
  * Опции покупки компонент спрашивает сам: они нужны ему ради признака
@@ -294,6 +295,12 @@ export function RecurringPanels({ subscription, subscriptionId }: RecurringPanel
 
   return (
     <>
+      <AntilopayRecurringPanel
+        subscription={subscription}
+        subscriptionId={subscriptionId}
+        purchaseOptions={purchaseOptions}
+        featureFlagsSettled={featureFlagsSettled}
+      />
       {/* ─── SBP Recurring Auto-payment ───
            Sibling of the autopay toggle above, guarded ONLY by
            is_trial + uiState — daily-tariff subscriptions must see

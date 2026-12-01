@@ -51,7 +51,12 @@ const featureDisabled = () =>
     response: { status: 403, data: { detail: 'Platega recurrent disabled' } },
   });
 
-const calls = { sbp: [] as number[], lava: [] as number[], cashera: [] as number[] };
+const calls = {
+  sbp: [] as number[],
+  lava: [] as number[],
+  cashera: [] as number[],
+  antilopay: [] as number[],
+};
 const state = { purchaseOptions: {} as Record<string, unknown> };
 
 const subscription = (id: number) => ({
@@ -85,6 +90,12 @@ vi.mock('@/api/subscription', () => ({
     getCasheraRecurring: (id: number) => {
       calls.cashera.push(id);
       return featureDisabled();
+    },
+    getAntilopayRecurring: (id: number) => {
+      calls.antilopay.push(id);
+      return Promise.reject({
+        response: { status: 403, data: { detail: 'Antilopay recurrent disabled' } },
+      });
     },
     getSubscriptions: () =>
       Promise.resolve({
@@ -125,6 +136,7 @@ beforeEach(() => {
   calls.sbp = [];
   calls.lava = [];
   calls.cashera = [];
+  calls.antilopay = [];
   state.purchaseOptions = {
     sales_mode: 'tariffs',
     tariffs: [],
@@ -132,6 +144,7 @@ beforeEach(() => {
     platega_recurrent_enabled: false,
     lava_recurrent_enabled: false,
     cashera_recurrent_enabled: false,
+    antilopay_recurrent_enabled: false,
   };
 });
 
@@ -173,6 +186,7 @@ describe('страница подписки', () => {
     expect(calls.sbp).toEqual([]);
     expect(calls.lava).toEqual([]);
     expect(calls.cashera).toEqual([]);
+    expect(calls.antilopay).toEqual([]);
   });
 
   it('спрашивает, когда автооплата включена', async () => {
@@ -181,6 +195,7 @@ describe('страница подписки', () => {
       platega_recurrent_enabled: true,
       lava_recurrent_enabled: true,
       cashera_recurrent_enabled: true,
+      antilopay_recurrent_enabled: true,
     };
     await renderSubscription();
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -188,6 +203,7 @@ describe('страница подписки', () => {
     expect(calls.sbp).toEqual([1]);
     expect(calls.lava).toEqual([1]);
     expect(calls.cashera).toEqual([1]);
+    expect(calls.antilopay).toEqual([1]);
   });
 });
 

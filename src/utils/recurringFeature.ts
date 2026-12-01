@@ -13,7 +13,8 @@
 export type RecurringFeatureKey =
   | 'platega_recurrent_enabled'
   | 'lava_recurrent_enabled'
-  | 'cashera_recurrent_enabled';
+  | 'cashera_recurrent_enabled'
+  | 'antilopay_recurrent_enabled';
 
 export function isRecurringFeatureOff(purchaseOptions: unknown, key: RecurringFeatureKey): boolean {
   if (!purchaseOptions || typeof purchaseOptions !== 'object') return false;

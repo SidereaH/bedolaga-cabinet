@@ -25,6 +25,7 @@ export default function WebSocketNotifications() {
   const handleMessage = useCallback(
     (message: WSMessage) => {
       const { type } = message;
+      const recurringEventType = type.replace(/^antilopay_recurring\./, 'sbp_recurring.');
 
       // Skip ticket events - they are handled by TicketNotificationBell
       if (type.startsWith('ticket.')) {
@@ -297,7 +298,7 @@ export default function WebSocketNotifications() {
       }
 
       // SBP recurring events
-      if (type === 'sbp_recurring.confirmed') {
+      if (recurringEventType === 'sbp_recurring.confirmed') {
         const amount = message.amount_rubles ?? (message.amount_kopeks ?? 0) / 100;
         showToast({
           type: 'success',
@@ -320,14 +321,15 @@ export default function WebSocketNotifications() {
         });
         queryClient.invalidateQueries({
           predicate: (query) =>
-            Array.isArray(query.queryKey) && query.queryKey[0] === 'sbp-recurring',
+            Array.isArray(query.queryKey) &&
+            (query.queryKey[0] === 'sbp-recurring' || query.queryKey[0] === 'antilopay-recurring'),
         });
         queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
         refreshUser();
         return;
       }
 
-      if (type === 'sbp_recurring.activated') {
+      if (recurringEventType === 'sbp_recurring.activated') {
         showToast({
           type: 'success',
           title: t('wsNotifications.sbpRecurring.activatedTitle', 'SBP auto-payment connected'),
@@ -345,14 +347,15 @@ export default function WebSocketNotifications() {
         });
         queryClient.invalidateQueries({
           predicate: (query) =>
-            Array.isArray(query.queryKey) && query.queryKey[0] === 'sbp-recurring',
+            Array.isArray(query.queryKey) &&
+            (query.queryKey[0] === 'sbp-recurring' || query.queryKey[0] === 'antilopay-recurring'),
         });
         queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
         refreshUser();
         return;
       }
 
-      if (type === 'sbp_recurring.failed') {
+      if (recurringEventType === 'sbp_recurring.failed') {
         showToast({
           type: 'error',
           title: t('wsNotifications.sbpRecurring.failedTitle', 'SBP payment failed'),
@@ -370,12 +373,13 @@ export default function WebSocketNotifications() {
         });
         queryClient.invalidateQueries({
           predicate: (query) =>
-            Array.isArray(query.queryKey) && query.queryKey[0] === 'sbp-recurring',
+            Array.isArray(query.queryKey) &&
+            (query.queryKey[0] === 'sbp-recurring' || query.queryKey[0] === 'antilopay-recurring'),
         });
         return;
       }
 
-      if (type === 'sbp_recurring.past_due') {
+      if (recurringEventType === 'sbp_recurring.past_due') {
         showToast({
           type: 'warning',
           title: t('wsNotifications.sbpRecurring.pastDueTitle', 'SBP payment overdue'),
@@ -393,12 +397,13 @@ export default function WebSocketNotifications() {
         });
         queryClient.invalidateQueries({
           predicate: (query) =>
-            Array.isArray(query.queryKey) && query.queryKey[0] === 'sbp-recurring',
+            Array.isArray(query.queryKey) &&
+            (query.queryKey[0] === 'sbp-recurring' || query.queryKey[0] === 'antilopay-recurring'),
         });
         return;
       }
 
-      if (type === 'sbp_recurring.cancelled') {
+      if (recurringEventType === 'sbp_recurring.cancelled') {
         showToast({
           type: 'warning',
           title: t('wsNotifications.sbpRecurring.cancelledTitle', 'SBP auto-payment disabled'),
@@ -416,7 +421,8 @@ export default function WebSocketNotifications() {
         });
         queryClient.invalidateQueries({
           predicate: (query) =>
-            Array.isArray(query.queryKey) && query.queryKey[0] === 'sbp-recurring',
+            Array.isArray(query.queryKey) &&
+            (query.queryKey[0] === 'sbp-recurring' || query.queryKey[0] === 'antilopay-recurring'),
         });
         return;
       }

@@ -674,6 +674,40 @@
       "purchaseButton": "⚡ 使用 Lava 自动续订下单",
       "purchaseHint": "首期账单通过 Lava 链接支付；之后按产品周期自动扣款续订。"
     },
+    "antilopayRecurring": {
+      "title": "Antilopay 自动续订",
+      "connect": "连接",
+      "confirmInBank": "在银行应用中确认",
+      "cancel": "关闭",
+      "confirmCancel": "要关闭 Antilopay 的 SBP 自动续订吗？",
+      "cancelled": "已关闭 Antilopay 自动续订",
+      "enableError": "无法开启 Antilopay 自动续订",
+      "cancelError": "无法关闭 Antilopay 自动续订",
+      "statusPending": "等待在银行应用中确认",
+      "statusActive": "已启用",
+      "statusPastDue": "扣款失败 — 请检查余额和银行应用",
+      "nextCharge": "下次扣款 {{date}}",
+      "amountPerPeriod": "{{amount}} ₽ {{period}}",
+      "amountPerDays": "每 {{days}} 天 {{amount}} ₽",
+      "periodLabel": "扣款周期",
+      "period": {
+        "day": "每天",
+        "week": "每周",
+        "month": "每月",
+        "quarter": "每季度",
+        "halfYear": "每半年",
+        "year": "每年"
+      },
+      "autopayHint": "续订时优先使用余额，余额不足时才通过 SBP 扣款",
+      "errors": {
+        "channelMismatch": "自动续订已通过其他渠道连接。请先将其关闭。",
+        "periodChange": "如需更改周期，请先关闭当前自动续订，然后重新连接。",
+        "dailyPeriod": "每日套餐仅支持每日扣款。",
+        "invalidPeriod": "所选周期不适用于此套餐。",
+        "amountTooLow": "自动续订金额低于允许的最低限额。",
+        "amountTooHigh": "自动续订金额超过允许的最高限额。"
+      }
+    },
     "backToList": "返回订阅列表",
     "confirmDelete": "删除订阅？",
     "cta": {

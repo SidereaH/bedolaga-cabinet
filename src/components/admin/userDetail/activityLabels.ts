@@ -103,6 +103,8 @@ const ACTIONS: Record<string, string> = {
   'POST /cabinet/subscription/platega-recurrent/enable': 'recurrentEnable',
   'POST /cabinet/subscription/platega-recurrent/cancel': 'recurrentCancel',
   'POST /cabinet/subscription/platega-recurrent/purchase': 'recurrentPurchase',
+  'POST /cabinet/subscription/antilopay-recurrent/enable': 'recurrentEnable',
+  'POST /cabinet/subscription/antilopay-recurrent/cancel': 'recurrentCancel',
   'DELETE /cabinet/subscription/{id}': 'subscriptionDelete',
   'POST /cabinet/balance/topup': 'topUp',
   'POST /cabinet/promocode/activate': 'promocode',
