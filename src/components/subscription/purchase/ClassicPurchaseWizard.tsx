@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { subscriptionApi } from '../../../api/subscription';
+import { usePlatform } from '../../../platform';
+import { openPaymentUrl } from '../../../utils/openPaymentUrl';
+import { supportsAntilopaySchedule } from '../../../utils/antilopaySchedule';
 import { useTheme } from '../../../hooks/useTheme';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { usePromoDiscount } from '../../../hooks/usePromoDiscount';
@@ -58,6 +61,7 @@ export function ClassicPurchaseWizard({
   const g = getGlassColors(isDark);
   const { formatAmount, currencySymbol } = useCurrency();
   const { activeDiscount, applyPromoDiscount } = usePromoDiscount();
+  const { openLink, platform } = usePlatform();
 
   const formatPrice = (kopeks: number) =>
     kopeks === 0
@@ -157,6 +161,18 @@ export function ClassicPurchaseWizard({
       queryClient.invalidateQueries({ queryKey: ['purchase-options', subscriptionId] });
       queryClient.invalidateQueries({ queryKey: ['balance'] });
       queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+      navigate('/subscriptions', { replace: true });
+    },
+  });
+
+  const antilopayMutation = useMutation({
+    mutationFn: () => subscriptionApi.purchaseClassicWithAntilopayRecurring(currentSelection),
+    onSuccess: (data) => {
+      if (data.redirect_url) openPaymentUrl(data.redirect_url, platform, openLink);
+      queryClient.invalidateQueries({ queryKey: ['subscription', subscriptionId] });
+      queryClient.invalidateQueries({ queryKey: ['purchase-options', subscriptionId] });
+      queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+      queryClient.invalidateQueries({ queryKey: ['antilopay-recurring', data.subscription_id] });
       navigate('/subscriptions', { replace: true });
     },
   });
@@ -596,6 +612,38 @@ export function ClassicPurchaseWizard({
               </button>
             )}
           </div>
+
+          {isLastStep &&
+            classicOptions.antilopay_recurrent_enabled === true &&
+            selectedPeriod &&
+            supportsAntilopaySchedule(selectedPeriod.period_days) && (
+              <div className="space-y-2">
+                <button
+                  onClick={() => antilopayMutation.mutate()}
+                  disabled={antilopayMutation.isPending || purchaseMutation.isPending}
+                  className="w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+                >
+                  {antilopayMutation.isPending ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      {t('common.loading')}
+                    </span>
+                  ) : (
+                    t('subscription.antilopayRecurring.purchaseButton')
+                  )}
+                </button>
+                <div className="text-center text-[11px] text-dark-500">
+                  {t('subscription.antilopayRecurring.purchaseHint', {
+                    days: selectedPeriod.period_days - 1,
+                  })}
+                </div>
+                {antilopayMutation.isError && (
+                  <div className="text-center text-sm text-error-400">
+                    {getErrorMessage(antilopayMutation.error)}
+                  </div>
+                )}
+              </div>
+            )}
 
           {purchaseMutation.isError && (
             <div className="text-center text-sm text-error-400">

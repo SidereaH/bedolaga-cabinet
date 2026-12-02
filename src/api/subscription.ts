@@ -500,6 +500,24 @@ export const subscriptionApi = {
     return response.data;
   },
 
+  purchaseClassicWithAntilopayRecurring: async (
+    selection: PurchaseSelection,
+  ): Promise<{
+    status: string;
+    redirect_url: string | null;
+    subscription_id: number;
+    charge_days: number;
+    amount_kopeks: number;
+  }> => {
+    const response = await apiClient.post(
+      '/cabinet/subscription/antilopay-recurrent/purchase-classic',
+      {
+        selection,
+      },
+    );
+    return response.data;
+  },
+
   getAntilopayRecurring: async (subscriptionId?: number): Promise<AntilopayRecurringInfo> => {
     const response = await apiClient.get<AntilopayRecurringInfo>(
       '/cabinet/subscription/antilopay-recurrent',

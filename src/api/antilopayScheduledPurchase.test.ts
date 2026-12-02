@@ -38,3 +38,28 @@ it('creates a provider-scheduled purchase with exact tariff and period', async (
     amount_kopeks: 90000,
   });
 });
+
+it('passes the complete classic selection to the server', async () => {
+  post.mockResolvedValue({
+    data: {
+      status: 'PENDING',
+      redirect_url: 'https://pay.example/classic',
+      subscription_id: 42,
+      charge_days: 30,
+      amount_kopeks: 76303,
+    },
+  });
+  const selection = {
+    period_id: 'days:30',
+    period_days: 30,
+    traffic_value: 0,
+    servers: ['s1'],
+    devices: 5,
+  };
+
+  await subscriptionApi.purchaseClassicWithAntilopayRecurring(selection);
+
+  expect(post).toHaveBeenCalledWith('/cabinet/subscription/antilopay-recurrent/purchase-classic', {
+    selection,
+  });
+});
