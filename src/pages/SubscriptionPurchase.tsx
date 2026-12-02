@@ -297,6 +297,12 @@ export default function SubscriptionPurchase() {
                 tariff={selectedTariff}
                 subscriptionId={subscriptionId}
                 balanceKopeks={purchaseOptions?.balance_kopeks}
+                antilopayPurchaseEnabled={
+                  isTariffsMode &&
+                  purchaseOptions !== undefined &&
+                  'antilopay_recurrent_enabled' in purchaseOptions &&
+                  purchaseOptions.antilopay_recurrent_enabled === true
+                }
                 sbpPurchaseEnabled={
                   isTariffsMode &&
                   purchaseOptions !== undefined &&

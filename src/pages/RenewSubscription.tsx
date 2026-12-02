@@ -8,12 +8,14 @@ import { getGlassColors } from '../utils/glassTheme';
 import { getMonthlyPriceKopeks } from '../utils/pricing';
 import { pickBestValue } from '../utils/bestValue';
 import { useCurrency } from '../hooks/useCurrency';
-import { useHaptic } from '../platform';
+import { useHaptic, usePlatform } from '../platform';
+import { openPaymentUrl } from '../utils/openPaymentUrl';
 import InsufficientBalancePrompt from '../components/InsufficientBalancePrompt';
 import { WebBackButton } from '../components/WebBackButton';
 import { BEST_VALUE_BORDER, BestValueBadge } from '../components/subscription/BestValueBadge';
 import { PageSkeleton, Skeleton } from '../components/ui/skeleton';
 import { needsTariff, tariffSelectionPath } from '../utils/legacySubscription';
+import { supportsAntilopaySchedule } from '../utils/antilopaySchedule';
 
 export default function RenewSubscription() {
   const { subscriptionId } = useParams<{ subscriptionId: string }>();
@@ -26,6 +28,7 @@ export default function RenewSubscription() {
   const g = getGlassColors(isDark);
   const { formatAmount, currencySymbol } = useCurrency();
   const { impact } = useHaptic();
+  const { openLink, platform } = usePlatform();
 
   const [selectedPeriod, setSelectedPeriod] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +91,21 @@ export default function RenewSubscription() {
       }
       setError(typeof detail === 'string' ? detail : t('common.error'));
     },
+  });
+
+  const antilopayMutation = useMutation({
+    mutationFn: (periodDays: number) => {
+      if (!subscription?.tariff_id) throw new Error('Tariff not found');
+      return subscriptionApi.purchaseWithAntilopayRecurring(subscription.tariff_id, periodDays);
+    },
+    onSuccess: (data) => {
+      if (data.redirect_url) openPaymentUrl(data.redirect_url, platform, openLink);
+      queryClient.invalidateQueries({ queryKey: ['subscription', subId] });
+      queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+      queryClient.invalidateQueries({ queryKey: ['antilopay-recurring', subId] });
+      navigate('/subscriptions', { replace: true });
+    },
+    onError: () => setError(t('subscription.antilopayRecurring.purchaseError')),
   });
 
   const handleRenew = (periodDays: number) => {
@@ -266,15 +284,34 @@ export default function RenewSubscription() {
 
       {/* Renew button */}
       {selectedPeriod && (
-        <button
-          onClick={() => handleRenew(selectedPeriod)}
-          disabled={renewMutation.isPending}
-          className="w-full rounded-2xl bg-accent-500 py-3.5 text-base font-semibold text-on-accent transition-colors hover:bg-accent-600 disabled:opacity-50"
-        >
-          {renewMutation.isPending
-            ? t('common.processing', 'Обработка...')
-            : t('subscription.extend', 'Продлить подписку')}
-        </button>
+        <>
+          <button
+            onClick={() => handleRenew(selectedPeriod)}
+            disabled={renewMutation.isPending}
+            className="w-full rounded-2xl bg-accent-500 py-3.5 text-base font-semibold text-on-accent transition-colors hover:bg-accent-600 disabled:opacity-50"
+          >
+            {renewMutation.isPending
+              ? t('common.processing', 'Обработка...')
+              : t('subscription.extend', 'Продлить подписку')}
+          </button>
+          {purchaseOptions?.antilopay_recurrent_enabled === true &&
+            supportsAntilopaySchedule(selectedPeriod) && (
+              <>
+                <button
+                  onClick={() => antilopayMutation.mutate(selectedPeriod)}
+                  disabled={antilopayMutation.isPending || renewMutation.isPending}
+                  className="w-full rounded-2xl border border-accent-500/40 bg-accent-500/10 py-3.5 text-base font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+                >
+                  {antilopayMutation.isPending
+                    ? t('common.processing', 'Обработка...')
+                    : t('subscription.antilopayRecurring.purchaseButton')}
+                </button>
+                <div className="text-center text-[11px]" style={{ color: g.textSecondary }}>
+                  {t('subscription.antilopayRecurring.purchaseHint', { days: selectedPeriod - 1 })}
+                </div>
+              </>
+            )}
+        </>
       )}
     </div>
   );

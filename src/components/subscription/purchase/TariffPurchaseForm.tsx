@@ -11,6 +11,7 @@ import { usePlatform } from '../../../platform';
 import { openPaymentUrl } from '../../../utils/openPaymentUrl';
 import { getMonthlyPriceKopeks } from '../../../utils/pricing';
 import { pickBestValue } from '../../../utils/bestValue';
+import { supportsAntilopaySchedule } from '../../../utils/antilopaySchedule';
 import InsufficientBalancePrompt from '../../InsufficientBalancePrompt';
 import type { Tariff, TariffPeriod } from '../../../types';
 import { BestValueBadge, bestValueFrame } from '../BestValueBadge';
@@ -37,6 +38,7 @@ export interface TariffPurchaseFormProps {
   tariff: Tariff;
   subscriptionId: number | undefined;
   balanceKopeks: number | undefined;
+  antilopayPurchaseEnabled?: boolean;
   /** СБП-оформление (Platega recurrent) доступно — показать вторую CTA. */
   sbpPurchaseEnabled?: boolean;
   /** Оформление привязкой Lava доступно — показать вторую CTA. */
@@ -50,6 +52,7 @@ export function TariffPurchaseForm({
   tariff,
   subscriptionId,
   balanceKopeks,
+  antilopayPurchaseEnabled = false,
   sbpPurchaseEnabled = false,
   lavaPurchaseEnabled = false,
   casheraPurchaseEnabled = false,
@@ -155,6 +158,49 @@ export function TariffPurchaseForm({
       )}
     </>
   );
+
+  const antilopayDays = useCustomDays ? customDays : selectedTariffPeriod?.days || 30;
+  const antilopayPurchaseMutation = useMutation({
+    mutationFn: () => subscriptionApi.purchaseWithAntilopayRecurring(tariff.id, antilopayDays),
+    onSuccess: (data) => {
+      if (data.redirect_url) {
+        openPaymentUrl(data.redirect_url, platform, openLink);
+      }
+      queryClient.invalidateQueries({ queryKey: ['subscription'] });
+      queryClient.invalidateQueries({ queryKey: ['purchase-options'] });
+      queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+      queryClient.invalidateQueries({ queryKey: ['antilopay-recurring', data.subscription_id] });
+      navigate('/subscriptions', { replace: true });
+    },
+  });
+
+  const antilopayPurchaseButton = antilopayPurchaseEnabled &&
+    supportsAntilopaySchedule(antilopayDays) && (
+      <>
+        <button
+          onClick={() => antilopayPurchaseMutation.mutate()}
+          disabled={antilopayPurchaseMutation.isPending || purchaseMutation.isPending}
+          className="mt-2 w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+        >
+          {antilopayPurchaseMutation.isPending ? (
+            <span className="flex items-center justify-center gap-2">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              {t('common.loading')}
+            </span>
+          ) : (
+            t('subscription.antilopayRecurring.purchaseButton')
+          )}
+        </button>
+        <div className="mt-1.5 text-center text-[11px] text-dark-500">
+          {t('subscription.antilopayRecurring.purchaseHint', { days: antilopayDays - 1 })}
+        </div>
+        {antilopayPurchaseMutation.isError && (
+          <div className="mt-2 text-center text-sm text-error-400">
+            {getErrorMessage(antilopayPurchaseMutation.error)}
+          </div>
+        )}
+      </>
+    );
 
   const lavaPurchaseMutation = useMutation({
     mutationFn: () => subscriptionApi.purchaseWithLavaRecurring(tariff.id),
@@ -353,6 +399,7 @@ export function TariffPurchaseForm({
                   )}
                 </button>
 
+                {antilopayPurchaseButton}
                 {sbpPurchaseButton}
                 {lavaPurchaseButton}
                 {casheraPurchaseButton}

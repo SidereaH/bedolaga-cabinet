@@ -785,6 +785,9 @@
     },
     "antilopayRecurring": {
       "title": "Antilopay auto-renewal",
+      "purchaseButton": "Pay and enable auto-renewal",
+      "purchaseHint": "The next charge is in {{days}} days on the Antilopay schedule. You can disable it in subscription settings.",
+      "purchaseError": "Could not create Antilopay auto-renewal",
       "confirmInBank": "Confirm in your banking app",
       "statusPending": "Waiting for confirmation in your banking app",
       "statusPastDue": "Payment failed — check your balance and banking app",

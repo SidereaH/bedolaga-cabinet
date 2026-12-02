@@ -676,6 +676,9 @@
     },
     "antilopayRecurring": {
       "title": "Antilopay 自动续订",
+      "purchaseButton": "支付并启用自动续订",
+      "purchaseHint": "Antilopay 将在 {{days}} 天后按日程扣款。可在订阅设置中关闭。",
+      "purchaseError": "无法创建 Antilopay 自动续订",
       "confirmInBank": "在银行应用中确认",
       "statusPending": "等待在银行应用中确认",
       "statusPastDue": "扣款失败 — 请检查余额和银行应用",
