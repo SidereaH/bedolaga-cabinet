@@ -18,6 +18,13 @@ export const buttonVariants = cva(
           'active:bg-accent-700',
           'shadow-linear-sm hover:shadow-linear',
         ],
+        success: [
+          'bg-success-500 text-on-success',
+          'hover:bg-success-400',
+          'active:bg-success-600',
+          'focus-visible:ring-success-500/50',
+          'shadow-linear-sm hover:shadow-linear',
+        ],
         secondary: [
           'bg-dark-800/80 text-dark-100',
           'border border-dark-700/50',

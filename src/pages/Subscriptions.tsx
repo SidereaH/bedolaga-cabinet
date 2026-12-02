@@ -38,7 +38,7 @@ function EmptyState({ onBuy }: { onBuy: () => void }) {
       </p>
       <button
         onClick={onBuy}
-        className="rounded-xl bg-accent-500 px-8 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-600"
+        className="rounded-xl bg-success-500 px-8 py-3 text-sm font-medium text-on-success transition-colors hover:bg-success-400"
       >
         {t('subscriptions.buy', 'Купить подписку')}
       </button>
@@ -125,9 +125,9 @@ export default function Subscriptions() {
             onClick={() => navigate('/subscription/purchase')}
             className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors"
             style={{
-              background: 'rgba(var(--color-accent-400), 0.1)',
-              color: 'rgb(var(--color-accent-400))',
-              border: '1px solid rgba(var(--color-accent-400), 0.2)',
+              background: 'rgba(var(--color-success-500), 0.12)',
+              color: 'rgb(var(--color-success-400))',
+              border: '1px solid rgba(var(--color-success-500), 0.25)',
             }}
           >
             <PlusIcon className="h-4 w-4" />
@@ -141,7 +141,7 @@ export default function Subscriptions() {
       {!isLoading && subscriptions.length > 0 && !hasActivePaid && !hasLegacy && (
         <button
           onClick={() => navigate('/subscription/purchase')}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-500 p-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-600"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-success-500 p-3.5 text-sm font-semibold text-on-success transition-colors hover:bg-success-400"
         >
           <PlusIcon className="h-5 w-5" />
           {t('subscriptions.browsePlans', 'Посмотреть тарифы и купить подписку')}
@@ -179,7 +179,7 @@ export default function Subscriptions() {
               (Telegram-баг #605056/#605063). */}
           <button
             onClick={() => navigate('/subscription/purchase')}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-6 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-600"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-success-500 px-6 py-3 text-sm font-semibold text-on-success transition-colors hover:bg-success-400"
           >
             <PlusIcon className="h-5 w-5" />
             {t('subscriptions.browsePlans', 'Посмотреть тарифы и купить подписку')}

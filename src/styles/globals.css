@@ -661,6 +661,10 @@ img.twemoji {
     @apply btn bg-accent-500 text-on-accent shadow-lg shadow-accent-500/25 hover:bg-accent-400 hover:shadow-xl hover:shadow-accent-500/30 focus-visible:ring-accent-500 active:bg-accent-600;
   }
 
+  .btn-success {
+    @apply btn bg-success-500 text-on-success shadow-lg shadow-success-500/25 hover:bg-success-400 hover:shadow-xl hover:shadow-success-500/30 focus-visible:ring-success-500 active:bg-success-600;
+  }
+
   .btn-secondary {
     @apply btn border border-dark-700 bg-dark-800 text-dark-200 hover:border-dark-600 hover:bg-dark-700 hover:text-dark-100 focus-visible:ring-dark-500 active:bg-dark-600;
   }

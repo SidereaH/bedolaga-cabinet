@@ -137,7 +137,7 @@ export function TariffPurchaseForm({
       <button
         onClick={() => sbpPurchaseMutation.mutate()}
         disabled={sbpPurchaseMutation.isPending || purchaseMutation.isPending}
-        className="mt-2 w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+        className="mt-2 w-full rounded-xl border border-success-500/40 bg-success-500/10 py-3 text-sm font-medium text-success-400 transition-colors hover:bg-success-500/20 disabled:opacity-50"
       >
         {sbpPurchaseMutation.isPending ? (
           <span className="flex items-center justify-center gap-2">
@@ -180,7 +180,7 @@ export function TariffPurchaseForm({
         <button
           onClick={() => antilopayPurchaseMutation.mutate()}
           disabled={antilopayPurchaseMutation.isPending || purchaseMutation.isPending}
-          className="mt-2 w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+          className="mt-2 w-full rounded-xl border border-success-500/40 bg-success-500/10 py-3 text-sm font-medium text-success-400 transition-colors hover:bg-success-500/20 disabled:opacity-50"
         >
           {antilopayPurchaseMutation.isPending ? (
             <span className="flex items-center justify-center gap-2">
@@ -221,7 +221,7 @@ export function TariffPurchaseForm({
       <button
         onClick={() => lavaPurchaseMutation.mutate()}
         disabled={lavaPurchaseMutation.isPending || purchaseMutation.isPending}
-        className="mt-2 w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+        className="mt-2 w-full rounded-xl border border-success-500/40 bg-success-500/10 py-3 text-sm font-medium text-success-400 transition-colors hover:bg-success-500/20 disabled:opacity-50"
       >
         {lavaPurchaseMutation.isPending ? (
           <span className="flex items-center justify-center gap-2">
@@ -262,7 +262,7 @@ export function TariffPurchaseForm({
       <button
         onClick={() => casheraPurchaseMutation.mutate()}
         disabled={casheraPurchaseMutation.isPending || purchaseMutation.isPending}
-        className="mt-2 w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+        className="mt-2 w-full rounded-xl border border-success-500/40 bg-success-500/10 py-3 text-sm font-medium text-success-400 transition-colors hover:bg-success-500/20 disabled:opacity-50"
       >
         {casheraPurchaseMutation.isPending ? (
           <span className="flex items-center justify-center gap-2">
@@ -385,7 +385,7 @@ export function TariffPurchaseForm({
                 <button
                   onClick={() => purchaseMutation.mutate()}
                   disabled={purchaseMutation.isPending}
-                  className="btn-primary w-full py-3"
+                  className="btn-success w-full py-3"
                 >
                   {purchaseMutation.isPending ? (
                     <span className="flex items-center justify-center gap-2">
@@ -832,7 +832,7 @@ export function TariffPurchaseForm({
                     <button
                       onClick={() => purchaseMutation.mutate()}
                       disabled={purchaseMutation.isPending}
-                      className="btn-primary w-full py-3"
+                      className="btn-success w-full py-3"
                     >
                       {purchaseMutation.isPending ? (
                         <span className="flex items-center justify-center gap-2">

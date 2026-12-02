@@ -355,7 +355,7 @@ export default function Dashboard() {
           {hasLegacy ? null : hasActivePaid ? (
             <Link
               to="/subscription/purchase"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-500/15 p-3.5 text-sm font-medium text-accent-400 transition-all hover:bg-accent-500/25"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-success-500/15 p-3.5 text-sm font-medium text-success-400 transition-all hover:bg-success-500/25"
             >
               <span className="text-base">+</span>{' '}
               {t('subscriptions.buyAnother', 'Купить ещё тариф')}
@@ -363,7 +363,7 @@ export default function Dashboard() {
           ) : (
             <Link
               to="/subscription/purchase"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-500 p-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-600"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-success-500 p-3.5 text-sm font-semibold text-on-success transition-colors hover:bg-success-400"
             >
               <span className="text-base">+</span>{' '}
               {t('subscriptions.browsePlans', 'Посмотреть тарифы и купить подписку')}
@@ -423,7 +423,7 @@ export default function Dashboard() {
           )}
           <Link
             to="/subscription/purchase"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-500 p-3.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-600"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-success-500 p-3.5 text-sm font-semibold text-on-success transition-colors hover:bg-success-400"
           >
             <span className="text-base">+</span>{' '}
             {t('subscriptions.browsePlans', 'Посмотреть тарифы и купить подписку')}

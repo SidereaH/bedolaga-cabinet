@@ -288,7 +288,7 @@ export default function RenewSubscription() {
           <button
             onClick={() => handleRenew(selectedPeriod)}
             disabled={renewMutation.isPending}
-            className="w-full rounded-2xl bg-accent-500 py-3.5 text-base font-semibold text-on-accent transition-colors hover:bg-accent-600 disabled:opacity-50"
+            className="w-full rounded-2xl bg-success-500 py-3.5 text-base font-semibold text-on-success transition-colors hover:bg-success-400 disabled:opacity-50"
           >
             {renewMutation.isPending
               ? t('common.processing', 'Обработка...')
@@ -300,7 +300,7 @@ export default function RenewSubscription() {
                 <button
                   onClick={() => antilopayMutation.mutate(selectedPeriod)}
                   disabled={antilopayMutation.isPending || renewMutation.isPending}
-                  className="w-full rounded-2xl border border-accent-500/40 bg-accent-500/10 py-3.5 text-base font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+                  className="w-full rounded-2xl border border-success-500/40 bg-success-500/10 py-3.5 text-base font-medium text-success-400 transition-colors hover:bg-success-500/20 disabled:opacity-50"
                 >
                   {antilopayMutation.isPending
                     ? t('common.processing', 'Обработка...')

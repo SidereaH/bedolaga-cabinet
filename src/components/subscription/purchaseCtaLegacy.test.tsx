@@ -113,4 +113,14 @@ describe('подписка с тарифом', () => {
     expect(href()).toBe('/subscriptions/42/renew');
     expect(screen.getByText('subscription.extend')).toBeTruthy();
   });
+
+  it('истёкшая подписка предлагает зелёное продление, а не красное опасное действие', async () => {
+    await renderCta(subscription({ is_active: false, is_expired: true, tariff_id: 7 }), true);
+
+    const cta = screen.getByText('subscription.getSubscription');
+    expect(cta.className).toContain('text-on-success');
+    expect(document.querySelector('.hover-border-gradient')?.getAttribute('style')).toContain(
+      'success-400',
+    );
+  });
 });

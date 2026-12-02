@@ -238,7 +238,7 @@ export function ClassicPurchaseWizard({
             : t('subscription.getSubscription')}
         </h2>
         {!showPurchaseForm && (
-          <button onClick={() => setShowPurchaseForm(true)} className="btn-primary">
+          <button onClick={() => setShowPurchaseForm(true)} className="btn-success">
             {subscription && !subscription.is_trial
               ? t('subscription.extend')
               : t('subscription.getSubscription')}
@@ -599,7 +599,7 @@ export function ClassicPurchaseWizard({
               <button
                 onClick={() => purchaseMutation.mutate()}
                 disabled={purchaseMutation.isPending || previewLoading || !preview?.can_purchase}
-                className="btn-primary flex-1"
+                className="btn-success flex-1"
               >
                 {purchaseMutation.isPending ? (
                   <span className="flex items-center justify-center gap-2">
@@ -621,7 +621,7 @@ export function ClassicPurchaseWizard({
                 <button
                   onClick={() => antilopayMutation.mutate()}
                   disabled={antilopayMutation.isPending || purchaseMutation.isPending}
-                  className="w-full rounded-xl border border-accent-500/40 bg-accent-500/10 py-3 text-sm font-medium text-accent-400 transition-colors hover:bg-accent-500/20 disabled:opacity-50"
+                  className="w-full rounded-xl border border-success-500/40 bg-success-500/10 py-3 text-sm font-medium text-success-400 transition-colors hover:bg-success-500/20 disabled:opacity-50"
                 >
                   {antilopayMutation.isPending ? (
                     <span className="flex items-center justify-center gap-2">

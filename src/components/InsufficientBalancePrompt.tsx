@@ -71,7 +71,7 @@ export default function InsufficientBalancePrompt({
         <button
           onClick={handleTopUpClick}
           disabled={isPreparingTopUp}
-          className="btn-primary shrink-0 whitespace-nowrap px-3 py-1.5 text-xs"
+          className="btn-success shrink-0 whitespace-nowrap px-3 py-1.5 text-xs"
         >
           {isPreparingTopUp ? (
             <span className="h-3 w-3 animate-spin rounded-full border border-white/30 border-t-white" />
@@ -109,7 +109,7 @@ export default function InsufficientBalancePrompt({
       <button
         onClick={handleTopUpClick}
         disabled={isPreparingTopUp}
-        className="btn-primary mt-4 flex w-full items-center justify-center gap-2 py-2.5"
+        className="btn-success mt-4 flex w-full items-center justify-center gap-2 py-2.5"
       >
         {isPreparingTopUp ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />

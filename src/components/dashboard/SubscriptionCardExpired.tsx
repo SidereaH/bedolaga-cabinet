@@ -130,15 +130,20 @@ export default function SubscriptionCardExpired({
         g: 184,
         b: 0,
         hex: 'rgb(var(--color-urgent-400))',
-        gradient: 'linear-gradient(135deg, #FFB800, #FF8C00)',
       }
     : {
         r: 255,
         g: 59,
         b: 92,
         hex: 'rgb(var(--color-critical-500))',
-        gradient: 'linear-gradient(135deg, #FF3B5C, #FF6B35)',
       };
+  const actionAccent = {
+    r: 34,
+    g: 197,
+    b: 94,
+    gradient:
+      'linear-gradient(135deg, rgb(var(--color-success-500)), rgb(var(--color-success-600)))',
+  };
 
   return (
     <div
@@ -270,10 +275,10 @@ export default function SubscriptionCardExpired({
                 ? tariffSelectionPath(subscription.id)
                 : `/subscriptions/${subscription.id}`
             }
-            className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-on-success transition-all duration-300"
             style={{
-              background: accent.gradient,
-              boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+              background: actionAccent.gradient,
+              boxShadow: `0 4px 20px rgba(${actionAccent.r},${actionAccent.g},${actionAccent.b},0.2)`,
             }}
           >
             <PlusIcon className="h-4 w-4" />
@@ -292,10 +297,10 @@ export default function SubscriptionCardExpired({
                         : `/subscriptions/${subscription.id}/renew`
                     }
                     onClick={() => haptic.buttonPressHeavy()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-on-success transition-all duration-300"
                     style={{
-                      background: accent.gradient,
-                      boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                      background: actionAccent.gradient,
+                      boxShadow: `0 4px 20px rgba(${actionAccent.r},${actionAccent.g},${actionAccent.b},0.2)`,
                     }}
                   >
                     <SubscriptionIcon className="h-4 w-4" />
@@ -308,10 +313,10 @@ export default function SubscriptionCardExpired({
                     type="button"
                     onClick={handleQuickRenew}
                     disabled={isRenewing}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300 disabled:opacity-50"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-on-success transition-all duration-300 disabled:opacity-50"
                     style={{
-                      background: accent.gradient,
-                      boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                      background: actionAccent.gradient,
+                      boxShadow: `0 4px 20px rgba(${actionAccent.r},${actionAccent.g},${actionAccent.b},0.2)`,
                     }}
                   >
                     {isRenewing ? (
@@ -332,10 +337,10 @@ export default function SubscriptionCardExpired({
                   <button
                     type="button"
                     onClick={handleTopUp}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-on-success transition-all duration-300"
                     style={{
-                      background: accent.gradient,
-                      boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                      background: actionAccent.gradient,
+                      boxShadow: `0 4px 20px rgba(${actionAccent.r},${actionAccent.g},${actionAccent.b},0.2)`,
                     }}
                   >
                     <PlusIcon className="h-4 w-4" />
@@ -350,13 +355,13 @@ export default function SubscriptionCardExpired({
               <Link
                 to="/subscription/purchase"
                 className={`flex items-center justify-center rounded-[14px] px-5 py-3.5 text-[15px] font-semibold tracking-tight transition-colors duration-200 ${
-                  subscription.is_trial ? 'flex-1 text-white' : 'text-dark-50/50'
+                  subscription.is_trial ? 'flex-1 text-on-success' : 'text-dark-50/50'
                 }`}
                 style={
                   subscription.is_trial
                     ? {
-                        background: accent.gradient,
-                        boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                        background: actionAccent.gradient,
+                        boxShadow: `0 4px 20px rgba(${actionAccent.r},${actionAccent.g},${actionAccent.b},0.2)`,
                       }
                     : {
                         background: g.innerBg,
