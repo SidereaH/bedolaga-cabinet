@@ -138,6 +138,12 @@ export interface CampaignRegistrationsResponse {
   per_page: number;
 }
 
+export interface CampaignExportParams {
+  date_from: string;
+  date_to: string;
+  prefix: string;
+}
+
 export interface CampaignsOverview {
   total: number;
   active: number;
@@ -236,6 +242,14 @@ export const campaignsApi = {
   // Get single campaign
   getCampaign: async (campaignId: number): Promise<CampaignDetail> => {
     const response = await apiClient.get(`/cabinet/admin/campaigns/${campaignId}`);
+    return response.data;
+  },
+
+  exportCampaignStats: async (params: CampaignExportParams): Promise<Blob> => {
+    const response = await apiClient.get('/cabinet/admin/campaigns/export', {
+      params,
+      responseType: 'blob',
+    });
     return response.data;
   },
 

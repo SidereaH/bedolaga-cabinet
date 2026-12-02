@@ -4024,6 +4024,17 @@
       "createButton": "Create",
       "noData": "No ad campaigns",
       "loadMore": "Load more",
+      "export": {
+        "title": "Export statistics",
+        "description": "Registrations, trials, first and repeat payments for all matching labels within the selected period.",
+        "dateFrom": "From",
+        "dateTo": "To",
+        "prefix": "Label prefix",
+        "button": "Download CSV",
+        "downloading": "Preparing file…",
+        "error": "Failed to export statistics",
+        "autoCreateHint": "tgads01_ labels are created automatically on the first bot visit, with no bonus. CSV payments are real deposits, excluding balance and bonuses."
+      },
       "bonusType": {
         "balance": "Balance",
         "subscription": "Subscription",

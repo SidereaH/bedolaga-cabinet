@@ -2994,6 +2994,17 @@
       "subtitle": "管理广告链接",
       "createButton": "创建",
       "noData": "没有广告活动",
+      "export": {
+        "title": "导出统计",
+        "description": "按所选日期导出所有匹配标签的注册、试用、首次和再次付款。",
+        "dateFrom": "开始日期",
+        "dateTo": "结束日期",
+        "prefix": "标签前缀",
+        "button": "下载 CSV",
+        "downloading": "正在生成文件…",
+        "error": "导出统计失败",
+        "autoCreateHint": "tgads01_ 标签会在用户首次进入机器人时自动创建，不提供奖励。CSV 仅包含真实充值，不含余额和奖励。"
+      },
       "bonusType": {
         "balance": "余额",
         "subscription": "订阅",

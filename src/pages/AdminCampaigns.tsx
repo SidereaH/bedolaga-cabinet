@@ -16,6 +16,7 @@ import {
   BoltIcon,
   UserPlusIcon,
   BanknotesIcon,
+  DownloadIcon,
 } from '../components/icons';
 import { StatCard } from '../components/stats';
 import { usePlatform } from '../platform/hooks/usePlatform';
@@ -63,6 +64,17 @@ const formatRubles = (kopeks: number) => {
   );
 };
 
+const toDateInput = (value: Date) => {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const defaultDateTo = new Date();
+const defaultDateFrom = new Date();
+defaultDateFrom.setDate(defaultDateFrom.getDate() - 29);
+
 // Main Component
 export default function AdminCampaigns() {
   const { t } = useTranslation();
@@ -71,6 +83,11 @@ export default function AdminCampaigns() {
   const { capabilities } = usePlatform();
 
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
+  const [dateFrom, setDateFrom] = useState(toDateInput(defaultDateFrom));
+  const [dateTo, setDateTo] = useState(toDateInput(defaultDateTo));
+  const [exportPrefix, setExportPrefix] = useState('tgads');
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
   const deleteDialogRef = useFocusTrap<HTMLDivElement>(deleteConfirm !== null, {
     onEscape: () => setDeleteConfirm(null),
   });
@@ -113,6 +130,30 @@ export default function AdminCampaigns() {
       queryClient.invalidateQueries({ queryKey: ['admin-campaigns'] });
     },
   });
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    setExportError(false);
+    try {
+      const blob = await campaignsApi.exportCampaignStats({
+        date_from: dateFrom,
+        date_to: dateTo,
+        prefix: exportPrefix.trim(),
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `campaigns_${dateFrom}_${dateTo}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError(true);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const campaigns = campaignsData?.pages.flatMap((p) => p.campaigns) ?? [];
 
@@ -173,6 +214,60 @@ export default function AdminCampaigns() {
           />
         </div>
       )}
+
+      <section className="mb-6 rounded-xl border border-dark-700 bg-dark-800 p-4">
+        <div className="mb-4">
+          <h2 className="font-medium text-dark-100">{t('admin.campaigns.export.title')}</h2>
+          <p className="mt-1 text-sm text-dark-400">{t('admin.campaigns.export.description')}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+          <label className="text-xs text-dark-400">
+            {t('admin.campaigns.export.dateFrom')}
+            <input
+              type="date"
+              value={dateFrom}
+              max={dateTo}
+              onChange={(event) => setDateFrom(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+            />
+          </label>
+          <label className="text-xs text-dark-400">
+            {t('admin.campaigns.export.dateTo')}
+            <input
+              type="date"
+              value={dateTo}
+              min={dateFrom}
+              onChange={(event) => setDateTo(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 text-sm text-dark-100"
+            />
+          </label>
+          <label className="text-xs text-dark-400">
+            {t('admin.campaigns.export.prefix')}
+            <input
+              type="text"
+              value={exportPrefix}
+              onChange={(event) => setExportPrefix(event.target.value)}
+              className="mt-1 w-full rounded-lg border border-dark-700 bg-dark-900 px-3 py-2 font-mono text-sm text-dark-100"
+            />
+          </label>
+          <button
+            onClick={handleExport}
+            disabled={isExporting || !dateFrom || !dateTo || !exportPrefix.trim()}
+            className="flex items-center justify-center gap-2 rounded-lg bg-success-500 px-4 py-2.5 text-sm font-medium text-on-success transition-colors hover:bg-success-400 disabled:opacity-50"
+          >
+            <DownloadIcon className="h-4 w-4" />
+            {isExporting
+              ? t('admin.campaigns.export.downloading')
+              : t('admin.campaigns.export.button')}
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-dark-500">{t('admin.campaigns.export.autoCreateHint')}</p>
+        {exportError && (
+          <p className="mt-3 text-sm text-error-400" role="alert">
+            {t('admin.campaigns.export.error')}
+          </p>
+        )}
+      </section>
 
       {/* Campaigns List */}
       {isLoading ? (
