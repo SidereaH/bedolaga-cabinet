@@ -10,6 +10,7 @@ import { RecurringPanels } from './RecurringPanels';
 
 const api = vi.hoisted(() => ({
   getAntilopayRecurring: vi.fn(),
+  enableAntilopayRecurring: vi.fn(),
   getPurchaseOptions: vi.fn(),
 }));
 
@@ -91,14 +92,30 @@ it('does not query or render when the feature is disabled', () => {
   expect(container.firstChild).toBeNull();
 });
 
-it('does not offer a connection when there is no binding', async () => {
-  api.getAntilopayRecurring.mockResolvedValue({ status: 'none' });
-  const { container } = mount();
+it.each(['none', 'CANCELLED', 'FAILED'])(
+  'offers a provider-scheduled payment when status is %s',
+  async (status) => {
+    api.getAntilopayRecurring.mockResolvedValue({ status });
+    api.enableAntilopayRecurring.mockResolvedValue({
+      status: 'PENDING',
+      redirect_url: 'https://pay.example/new-schedule',
+    });
+    mount();
 
-  await waitFor(() => expect(api.getAntilopayRecurring).toHaveBeenCalledWith(42));
-  expect(container.firstChild).toBeNull();
-  expect(screen.queryByRole('button')).toBeNull();
-});
+    const period90 = await screen.findByRole('button', { name: 'subscription.days:90' });
+    fireEvent.click(period90);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'subscription.antilopayRecurring.purchaseButton' }),
+    );
+
+    await waitFor(() => expect(api.enableAntilopayRecurring).toHaveBeenCalledWith(42, 90));
+    expect(openPaymentUrl).toHaveBeenCalledWith(
+      'https://pay.example/new-schedule',
+      'browser',
+      expect.any(Function),
+    );
+  },
+);
 
 it('reopens an existing pending confirmation without cancel or connect actions', async () => {
   api.getAntilopayRecurring.mockResolvedValue({
@@ -122,7 +139,7 @@ it('reopens an existing pending confirmation without cancel or connect actions',
     screen.queryByRole('button', { name: 'subscription.antilopayRecurring.cancel' }),
   ).toBeNull();
   expect(
-    screen.queryByRole('button', { name: 'subscription.antilopayRecurring.connect' }),
+    screen.queryByRole('button', { name: 'subscription.antilopayRecurring.purchaseButton' }),
   ).toBeNull();
 });
 
@@ -168,7 +185,7 @@ it('exposes no enable or cancel buttons for active Antilopay in the main recurri
 
   expect(await screen.findByText('subscription.antilopayRecurring.title')).toBeTruthy();
   expect(
-    screen.queryByRole('button', { name: 'subscription.antilopayRecurring.connect' }),
+    screen.queryByRole('button', { name: 'subscription.antilopayRecurring.purchaseButton' }),
   ).toBeNull();
   expect(
     screen.queryByRole('button', { name: 'subscription.antilopayRecurring.cancel' }),

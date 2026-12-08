@@ -39,6 +39,20 @@ it('creates a provider-scheduled purchase with exact tariff and period', async (
   });
 });
 
+it('starts a provider schedule for an existing subscription and selected period', async () => {
+  post.mockResolvedValue({
+    data: { status: 'PENDING', redirect_url: 'https://pay.example/existing' },
+  });
+
+  await subscriptionApi.enableAntilopayRecurring(42, 90);
+
+  expect(post).toHaveBeenCalledWith(
+    '/cabinet/subscription/antilopay-recurrent/enable',
+    { charge_days: 90 },
+    { params: { subscription_id: 42 } },
+  );
+});
+
 it('passes the complete classic selection to the server', async () => {
   post.mockResolvedValue({
     data: {

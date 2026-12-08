@@ -1,4 +1,5 @@
-import type { AntilopayRecurringInfo } from '../types';
+import type { AntilopayRecurringInfo, PurchaseOptions, Subscription } from '../types';
+import { supportsAntilopaySchedule } from './antilopaySchedule';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -13,14 +14,14 @@ export function isAntilopayFeatureDisabledError(error: unknown): boolean {
   );
 }
 
-export type AntilopayUiState = 'hidden' | 'pending' | 'active' | 'past_due';
+export type AntilopayUiState = 'hidden' | 'off' | 'pending' | 'active' | 'past_due';
 
 export function antilopayUiState(
   info: AntilopayRecurringInfo | undefined,
   featureDisabled: boolean,
 ): AntilopayUiState {
   if (featureDisabled) return 'hidden';
-  if (!info) return 'hidden';
+  if (!info) return 'off';
 
   switch (info.status) {
     case 'PENDING':
@@ -30,8 +31,24 @@ export function antilopayUiState(
     case 'PAST_DUE':
       return 'past_due';
     default:
-      return 'hidden';
+      return 'off';
   }
+}
+
+export function antilopayPeriodOptions(
+  purchaseOptions: PurchaseOptions | undefined,
+  subscription: Subscription,
+): number[] {
+  if (purchaseOptions?.sales_mode !== 'tariffs') return [];
+  const tariff = purchaseOptions.tariffs.find((item) => item.id === subscription.tariff_id);
+  if (!tariff || tariff.is_daily || tariff.is_available === false) return [];
+  return tariff.periods
+    .filter(
+      (period) =>
+        supportsAntilopaySchedule(period.days) &&
+        (period.original_price_kopeks ?? period.price_kopeks) > 0,
+    )
+    .map((period) => period.days);
 }
 
 export function antilopayPeriodLabelKey(chargeDays: number | undefined): string | null {

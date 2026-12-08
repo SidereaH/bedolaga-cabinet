@@ -1,13 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { subscriptionApi } from '@/api/subscription';
+import { useToast } from '@/components/Toast';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTheme } from '@/hooks/useTheme';
 import { usePlatform } from '@/platform';
 import type { PurchaseOptions, Subscription } from '@/types';
 import {
   antilopayPeriodLabelKey,
+  antilopayPeriodOptions,
   antilopayUiState,
   isAntilopayFeatureDisabledError,
 } from '@/utils/antilopayRecurring';
@@ -28,10 +31,13 @@ export function AntilopayRecurringPanel({
   featureFlagsSettled: boolean;
 }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const { openLink, platform } = usePlatform();
+  const { showToast } = useToast();
   const { formatAmount } = useCurrency();
   const { isDark } = useTheme();
   const g = getGlassColors(isDark);
+  const [chosenDays, setChosenDays] = useState<number>();
 
   const featureOff = isRecurringFeatureOff(purchaseOptions, 'antilopay_recurrent_enabled');
   const query = useQuery({
@@ -45,8 +51,31 @@ export function AntilopayRecurringPanel({
   const featureDisabled = featureOff || isAntilopayFeatureDisabledError(query.error);
   const uiState =
     info !== undefined || featureDisabled ? antilopayUiState(info, featureDisabled) : 'hidden';
+  const periods = antilopayPeriodOptions(purchaseOptions, subscription);
+  const periodDays =
+    chosenDays !== undefined && periods.includes(chosenDays) ? chosenDays : periods[0];
+  const canConnect =
+    subscription.tariff_id != null && !subscription.requires_tariff_selection && periods.length > 0;
 
-  if (subscription.is_trial || uiState === 'hidden') {
+  const enable = useMutation({
+    mutationFn: () => subscriptionApi.enableAntilopayRecurring(subscriptionId, periodDays),
+    onSuccess: (data) => {
+      if (data.redirect_url) openPaymentUrl(data.redirect_url, platform, openLink);
+      queryClient.invalidateQueries({ queryKey: ['antilopay-recurring', subscriptionId] });
+      queryClient.invalidateQueries({ queryKey: ['subscription', subscriptionId] });
+      queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+    },
+    onError: () => {
+      showToast({
+        type: 'error',
+        title: t('subscription.antilopayRecurring.purchaseError'),
+        message: '',
+        duration: 3000,
+      });
+    },
+  });
+
+  if (subscription.is_trial || uiState === 'hidden' || (uiState === 'off' && !canConnect)) {
     return null;
   }
 
@@ -61,6 +90,11 @@ export function AntilopayRecurringPanel({
           <div className="text-sm font-semibold text-dark-50">
             {t('subscription.antilopayRecurring.title')}
           </div>
+          {uiState === 'off' && (
+            <div className="mt-0.5 text-[11px] text-dark-400">
+              {t('subscription.antilopayRecurring.purchaseHint', { days: periodDays - 1 })}
+            </div>
+          )}
           {uiState === 'pending' && (
             <div className="mt-0.5 text-[11px] text-dark-400">
               {t('subscription.antilopayRecurring.statusPending')}
@@ -106,6 +140,19 @@ export function AntilopayRecurringPanel({
           </div>
         </div>
 
+        {uiState === 'off' && (
+          <button
+            type="button"
+            onClick={() => enable.mutate()}
+            disabled={enable.isPending}
+            className="w-full shrink-0 whitespace-nowrap rounded-xl bg-success-500 px-5 py-2.5 text-sm font-medium text-on-success transition-opacity disabled:opacity-50 sm:w-auto"
+          >
+            {enable.isPending
+              ? t('common.loading')
+              : t('subscription.antilopayRecurring.purchaseButton')}
+          </button>
+        )}
+
         {uiState === 'pending' && info?.redirect_url && (
           <div className="flex shrink-0 flex-col gap-2 sm:items-end">
             <button
@@ -120,6 +167,28 @@ export function AntilopayRecurringPanel({
           </div>
         )}
       </div>
+
+      {uiState === 'off' && periods.length > 1 && (
+        <fieldset className="mt-3 min-w-0">
+          <div className="flex flex-wrap gap-2">
+            {periods.map((days) => (
+              <button
+                key={days}
+                type="button"
+                aria-pressed={periodDays === days}
+                onClick={() => setChosenDays(days)}
+                className={
+                  periodDays === days
+                    ? 'rounded-lg bg-success-500 px-3 py-1.5 text-xs font-medium text-on-success'
+                    : 'rounded-lg border border-dark-600 px-3 py-1.5 text-xs text-dark-300'
+                }
+              >
+                {t('subscription.days', { count: days })}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </section>
   );
 }
